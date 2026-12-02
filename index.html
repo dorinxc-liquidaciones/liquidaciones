@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquidaciones de gastos · RRHH</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;
+ --bg:#ffffff;--ink:#10223a;--mut:#5a6b80;
+ --line:#dde5ee;--row:#f6f9fc;--acc:#1a5fb4;
+ --btn:#10223a;--btnInk:#fff;
+ --ok:#188038;--okBg:#e6f4ea;--pend:#b06000;--pendBg:#fef3e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);padding:32px 0 20px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mut);margin:0}
+section{padding:28px 0 8px}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 14px;font-size:15px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.r{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) 7.5em 8.5em minmax(0,2.4fr);gap:14px;align-items:center;background:var(--row);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.r.head{background:transparent;border:0;padding:0 14px;font-size:13px;color:var(--mut);font-weight:600}
+.name{font-weight:600}
+.name small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.per{font-size:15px;white-space:nowrap}
+.amt{text-align:right;font-weight:600;white-space:nowrap}
+.st{justify-self:start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--okBg);color:var(--ok)}
+.st.pend{background:var(--pendBg);color:var(--pend)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.acts a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;background:var(--btn);color:var(--btnInk)}
+.acts a.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.acts a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:32px;padding:20px 0 40px}
+.ai{font-style:italic;font-weight:600}
+@media(max-width:860px){
+ .r.head{display:none}
+ .r{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .name{grid-column:1/2}.st{grid-column:2/3;grid-row:1;justify-self:end}
+ .per{grid-column:1/2}.amt{grid-column:2/3;grid-row:2}
+ .acts{grid-column:1/3;justify-content:flex-start;margin-top:4px}
+}
+header{background:#4fb3e8;border:0;color:#0b1d33}header .sub{color:#0b1d33;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpis div{background:rgba(255,255,255,.25);border-radius:10px;padding:10px 14px}
+.kpis span{display:block;font-size:13px}.kpis b{display:block;font-size:26px;line-height:1.2}.kpis small{font-size:12px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}}
+h3{font-size:16px;margin:16px 0 2px}.lk{color:var(--mut);letter-spacing:1px}
+.unl{min-height:40px;padding:0 14px;border-radius:8px;font:600 14px Inter,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#lockbar{position:sticky;top:0;z-index:5;background:#10223a;color:#fff}
+#lockbar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;padding-bottom:10px}
+#lockbar span{flex:1 1 220px;font-size:14px}
+#lockbar input{height:40px;border-radius:8px;border:0;padding:0 12px;font:16px Inter,sans-serif;width:150px}
+#lockbar button{height:40px;border-radius:8px;border:0;padding:0 16px;font:600 14px Inter,sans-serif;background:#4fb3e8;color:#0b1d33;cursor:pointer}
+#lerr{color:#ffb4b4;font-size:13px;width:100%}
+</style></head><body><div id="lockbar"><div class="wrap"><span>🔒 Importes y archivos protegidos. Introduzca la contraseña para verlos y descargarlos.</span><form id="lf" style="display:flex;gap:8px"><input id="lp" type="password" inputmode="numeric" placeholder="Contraseña" autocomplete="current-password"><button>Desbloquear</button></form><div id="lerr"></div></div></div>
+<header><div class="wrap"><h1>Liquidaciones de gastos · <span class="lk" data-n="0">•••••</span></h1>
+<p class="sub">Hojas de liquidación de gastos y gastos de la tarjeta <span class="lk" data-n="1">•••••</span>. Cada fila se puede ver y descargar.</p>
+<div class="kpis"><div><span>Pendiente de pago</span><b class="lk" data-k="0">•••,•• €</b><small>Hojas 5, 6 y 7</small></div><div><span>Pagado</span><b class="lk" data-k="1">•••,•• €</b><small>Hojas 1 a 4</small></div><div><span>Liquidado con tarjeta de empresa</span><b class="lk" data-k="2">•••,•• €</b><small>Viaje Granada y tarjeta <span class="lk" data-n="2">•••••</span></small></div></div></div></header>
+<main class="wrap">
+<section><h2>Hojas de liquidación de gastos</h2><p class="lead">Dietas, parking y otros gastos pagados por el trabajador.</p><div class="rows"><div class="r head"><span>Hoja</span><span>Periodo</span><span style="text-align:right">Importe</span><span>Estado</span><span style="text-align:right">Archivos</span></div><div class="r"><div class="name">Hoja 7</div><div class="per">28/11/26 – 01/12/26</div><div class="amt lk" data-a="0">•••,•• €</div><span class="st pend">En curso</span><div class="acts" data-x="0"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 6</div><div class="per">05/11/26 – 27/11/26</div><div class="amt lk" data-a="1">•••,•• €</div><span class="st pend">Pendiente</span><div class="acts" data-x="1"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 5</div><div class="per">01/09/26 – 04/11/26</div><div class="amt lk" data-a="2">•••,•• €</div><span class="st pend">Pendiente</span><div class="acts" data-x="2"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 4</div><div class="per">21/05/26 – 23/07/26</div><div class="amt lk" data-a="3">•••,•• €</div><span class="st ok">Pagada</span><div class="acts" data-x="3"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 3</div><div class="per">09/04/26 – 11/05/26</div><div class="amt lk" data-a="4">•••,•• €</div><span class="st ok">Pagada</span><div class="acts" data-x="4"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 2</div><div class="per">04/03/26 – 26/03/26</div><div class="amt lk" data-a="5">•••,•• €</div><span class="st ok">Pagada</span><div class="acts" data-x="5"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Hoja 1</div><div class="per">10/01/26 – 27/02/26</div><div class="amt lk" data-a="6">•••,•• €</div><span class="st ok">Pagada</span><div class="acts" data-x="6"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+</div></section>
+<section><h2>Hojas de festivos y fines de semana</h2><p class="lead">Festivos y fines de semana trabajados y días de viaje, por trimestre. Importes brutos.</p><div class="rows"><div class="r head"><span>Trimestre</span><span>Periodo</span><span style="text-align:right">Importe</span><span>Estado</span><span style="text-align:right">Archivos</span></div><div class="r"><div class="name">4º trimestre<small>Octubre, noviembre y diciembre</small></div><div class="per">01/10/26 – 31/12/26</div><div class="amt lk" data-a="7">•••,•• €</div><span class="st pend">En curso</span><div class="acts" data-x="7"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">3º trimestre<small>Julio, agosto y septiembre · sin festivos</small></div><div class="per">01/07/26 – 30/09/26</div><div class="amt lk" data-a="8">•••,•• €</div><span class="st ok">Sin festivos</span><div class="acts" data-x="8"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">2º trimestre<small>Abril, mayo y junio</small></div><div class="per">01/04/26 – 30/06/26</div><div class="amt lk" data-a="9">•••,•• €</div><span class="st ok">Cobrada</span><div class="acts" data-x="9"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">1º trimestre<small>Enero, febrero y marzo</small></div><div class="per">01/01/26 – 31/03/26</div><div class="amt lk" data-a="10">•••,•• €</div><span class="st ok">Cobrada</span><div class="acts" data-x="10"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+</div></section>
+<section><h2>Tarjeta <span class="lk" data-n="3">•••••</span> (<span class="lk" data-n="4">•••••</span>)</h2><p class="lead">Gastos pagados con la tarjeta de empresa: viajes y otros gastos, con sus tiquets y comprobantes.</p><h3>Viajes</h3><p class="lead">Viajes de trabajo pagados con la tarjeta, con sus tiquets.</p><div class="rows"><div class="r head"><span>Hoja</span><span>Periodo</span><span style="text-align:right">Importe</span><span>Estado</span><span style="text-align:right">Archivos</span></div><div class="r"><div class="name">Viaje Granada<small>Let&#x27;s Health AbbVie · JBL/2963 · 3 técnicos · 3 días</small></div><div class="per">07/10/26 – 09/10/26</div><div class="amt lk" data-a="11">•••,•• €</div><span class="st ok">Liquidada</span><div class="acts" data-x="11"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+</div><h3>Otros gastos de la tarjeta</h3><p class="lead">Gastos de la tarjeta fuera de viajes, con sus comprobantes.</p><div class="rows"><div class="r head"><span>Hoja</span><span>Periodo</span><span style="text-align:right">Importe</span><span>Estado</span><span style="text-align:right">Archivos</span></div><div class="r"><div class="name">Liquidación tarjeta <span class="lk" data-n="5">•••••</span><small>Licencias Windows Server (G2A) y zapatos evento</small></div><div class="per">24/07/26 – 20/10/26</div><div class="amt lk" data-a="12">•••,•• €</div><span class="st ok">Liquidada</span><div class="acts" data-x="12"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+<div class="r"><div class="name">Comprobantes G2A (PDF)<small>3 pedidos · para imprimir</small></div><div class="per">24/07/26 y 27/07/26</div><div class="amt lk" data-a="13">•••,•• €</div><span class="st ok">Liquidada</span><div class="acts" data-x="13"><button type="button" class="unl" onclick="ask()">🔒 Ver / Descargar</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><p class="ai">Página generada por inteligencia artificial, puede tener errores.</p><p>Archivos en Google Drive. Actualizado el 02/12/2026.</p></div></footer>
+<script>
+const S="Zgyqo3IVbiUqavdiFhqkjA==",I="b1ElUo6Sft/tDdHL",C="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",N=600000;
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open_(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(S),iterations:N,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(I)},k,u(C))));}
+const today=()=>new Date().toLocaleDateString('es-ES');
+function fill(d){document.querySelectorAll('[data-a]').forEach(e=>{e.textContent=d.a[e.dataset.a];e.classList.remove('lk')});
+document.querySelectorAll('[data-k]').forEach(e=>{e.textContent=d.k[e.dataset.k];e.classList.remove('lk')});
+document.title=d.t;document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=d.n[e.dataset.n];e.classList.remove('lk')});
+document.querySelectorAll('[data-x]').forEach(e=>{e.innerHTML=d.x[e.dataset.x]});
+document.getElementById('lockbar').remove();const b=document.createElement('button');b.textContent='🔒 Cerrar sesión';b.className='unl';b.style.cssText='position:fixed;right:12px;top:12px;z-index:9;background:#10223a;color:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.25)';b.onclick=()=>{try{localStorage.removeItem('liq_rrhh2')}catch(x){}location.reload()};document.body.appendChild(b);}
+function ask(){const p=document.getElementById('lp');if(p){p.focus();window.scrollTo({top:0,behavior:'smooth'})}}
+(async()=>{try{const r=JSON.parse(localStorage.getItem('liq_rrhh2')||'null');if(r&&r.d===today())fill(await open_(r.p));}catch(x){}})();
+document.getElementById('lf').addEventListener('submit',async ev=>{ev.preventDefault();const pw=document.getElementById('lp').value;
+try{const d=await open_(pw);try{localStorage.setItem('liq_rrhh2',JSON.stringify({p:pw,d:today()}))}catch(x){}fill(d);}catch(x){document.getElementById('lerr').textContent='Contraseña incorrecta';}});
+</script></body></html>
